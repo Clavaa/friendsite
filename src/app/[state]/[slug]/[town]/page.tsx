@@ -4,9 +4,8 @@ import { siteConfig, isStateSlug, stateSlugs, type StateSlug } from "../../../..
 import { getCounty } from "../../../../data/counties";
 import { getTown, isDuplicateName, townsByState } from "../../../../data/towns";
 import TownView, { townCtx } from "./TownView";
-import ZipView from "./ZipView";
 import CityServiceView from "./CityServiceView";
-import { CITY_SERVICES, cityZips, getCityService, isZip, zipLabel, zipRecord } from "../../../../lib/metro";
+import { CITY_SERVICES, getCityService } from "../../../../lib/metro";
 import { brandTitle } from "../../../../lib/seo";
 import { localMetaDescription, localTitle } from "../../../../lib/seo";
 
@@ -31,25 +30,21 @@ export function generateStaticParams(): Params[] {
       slug: t.county,
       town: t.slug,
     })),
-    // Big-city layer: ZIP area pages + city×service pages under each team city.
-    ...siteConfig.states[state].cities.flatMap((c) => [
-      ...cityZips(state, c.slug).map(([zip]) => ({ state, slug: c.slug, town: zip })),
-      ...CITY_SERVICES.map((svc) => ({ state, slug: c.slug, town: svc.slug })),
-    ]),
+    // Big-city layer: city×service pages under each team city. (ZIP area
+    // pages were removed 12/2026; their URLs 301 to the city page.)
+    ...siteConfig.states[state].cities.flatMap((c) =>
+      CITY_SERVICES.map((svc) => ({ state, slug: c.slug, town: svc.slug }))
+    ),
   ]);
 }
 
-/** /{state}/{city}/{zip|service} — the big-city layer (src/lib/metro.ts). */
+/** /{state}/{city}/{service} — the big-city layer (src/lib/metro.ts). */
 function resolveCity(params: Params) {
   if (!isStateSlug(params.state)) return null;
   const stateSlug = params.state;
   const city = siteConfig.states[stateSlug].cities.find((c) => c.slug === params.slug);
   if (!city) return null;
   const c = { name: city.name, slug: city.slug };
-  if (isZip(params.town)) {
-    const rec = zipRecord(stateSlug, city.slug, params.town);
-    return rec ? { kind: "zip" as const, stateSlug, city: c, zip: params.town, rec } : null;
-  }
   const svc = getCityService(params.town);
   return svc ? { kind: "service" as const, stateSlug, city: c, svc } : null;
 }
@@ -103,18 +98,6 @@ export async function generateMetadata({
   const cityRes = resolveCity(p);
   if (cityRes) {
     const abbr = siteConfig.states[cityRes.stateSlug].abbr;
-    if (cityRes.kind === "zip") {
-      const label = zipLabel(cityRes.rec, 2);
-      const core = `ABA Therapy in ${cityRes.city.name} ${cityRes.zip}`;
-      const withHood = label ? `${core}: ${label}` : `${core}, ${abbr}`;
-      const title = brandTitle(withHood.length <= 60 ? withHood : `${core}, ${abbr}`);
-      const kids = cityRes.rec.stats?.under18;
-      return {
-        title: { absolute: title },
-        description: `In-home and daycare ABA therapy in ${cityRes.city.name} ${cityRes.zip}${label ? ` — ${label}` : ""}.${kids ? ` For the ${kids.toLocaleString("en-US")} kids in this ZIP:` : ""} BCBA-led, insurance checked free.`.slice(0, 158),
-        alternates: { canonical: `/${cityRes.stateSlug}/${cityRes.city.slug}/${cityRes.zip}` },
-      };
-    }
     const title = brandTitle(cityRes.svc.title.replace("{city}", `${cityRes.city.name}, ${abbr}`));
     const descs: Record<string, string> = {
       "in-home-aba-therapy": `In-home ABA therapy in ${cityRes.city.name}, ${abbr}: one-on-one sessions at your home, a BCBA-led plan, parent coaching, and a free insurance check.`,
@@ -168,10 +151,7 @@ export default async function TownPage({
 }) {
   const p = await params;
   const cityRes = resolveCity(p);
-  if (cityRes?.kind === "zip") {
-    return <ZipView stateSlug={cityRes.stateSlug} city={cityRes.city} zip={cityRes.zip} rec={cityRes.rec} />;
-  }
-  if (cityRes?.kind === "service") {
+  if (cityRes) {
     return <CityServiceView stateSlug={cityRes.stateSlug} city={cityRes.city} svc={cityRes.svc} />;
   }
   const resolved = resolve(p);

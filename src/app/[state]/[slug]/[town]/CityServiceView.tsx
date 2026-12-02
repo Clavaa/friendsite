@@ -5,6 +5,7 @@ import JsonLd from "../../../../components/JsonLd";
 import LeadForm from "../../../../components/LeadForm";
 import StickyCallBar from "../../../../components/StickyCallBar";
 import { LinkChips, LocalSections, guideShelf } from "../../../../components/local/LocalBlocks";
+import StatewideNote from "../../../../components/local/StatewideNote";
 import { siteConfig, type StateSlug } from "../../../../../site.config";
 import { buildCityService } from "../../../../lib/cityServiceCopy";
 import { hashSeed } from "../../../../lib/local";
@@ -85,6 +86,8 @@ export default function CityServiceView({
           </div>
         </div>
       </section>
+
+      <StatewideNote stateName={siteConfig.states[stateSlug].name} />
 
       <LocalSections sections={sections} />
 

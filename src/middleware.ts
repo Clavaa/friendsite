@@ -1,4 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import keptJson from "./data/kept.json";
+import { siteConfig } from "../site.config";
 
 /**
  * Crawler log. Pages are prerendered and served from Vercel's CDN, so no
@@ -26,7 +28,40 @@ function adminAllowed(req: NextRequest): boolean {
   }
 }
 
+/**
+ * Pages removed 12/2026 (client request) keep their visitors and their
+ * Google credit: each old URL 301s to the closest page that still exists.
+ *   /{state}/schools[/district]      → /{state}
+ *   /{state}/{city}/{zip}            → /{state}/{city}
+ *   /{state}/{rural county}[/town]   → /{state}
+ *   /{state}/{county}/{small town}   → /{state}/{county}
+ * Only URLs that really existed redirect; anything else still 404s.
+ */
+type Kept = { counties: Record<string, string[]>; goneCounties: string[]; goneTowns: Record<string, string[]> };
+const KEPT = keptJson as Record<string, Kept>;
+const GONE_COUNTIES: Record<string, Set<string>> = {};
+const GONE_TOWNS: Record<string, Set<string>> = {};
+const CITIES: Record<string, Set<string>> = {};
+for (const [state, k] of Object.entries(KEPT)) {
+  GONE_COUNTIES[state] = new Set(k.goneCounties);
+  for (const [county, towns] of Object.entries(k.goneTowns)) GONE_TOWNS[`${state}/${county}`] = new Set(towns);
+  CITIES[state] = new Set(siteConfig.states[state as keyof typeof siteConfig.states].cities.map((c) => c.slug));
+}
+
+function removedPageTarget(pathname: string): string | null {
+  const [state, a, b, ...rest] = pathname.replace(/^\/+|\/+$/g, "").split("/");
+  if (!a || !(state in KEPT)) return null;
+  if (a === "schools") return rest.length ? null : `/${state}`;
+  if (rest.length) return null;
+  if (CITIES[state].has(a)) return b && /^\d{5}$/.test(b) ? `/${state}/${a}` : null;
+  if (GONE_COUNTIES[state].has(a)) return `/${state}`;
+  if (b && GONE_TOWNS[`${state}/${a}`]?.has(b)) return `/${state}/${a}`;
+  return null;
+}
+
 export function middleware(req: NextRequest, event: NextFetchEvent) {
+  const target = removedPageTarget(req.nextUrl.pathname);
+  if (target) return NextResponse.redirect(new URL(target, req.url), 301);
   if (req.nextUrl.pathname.startsWith("/admin") && !adminAllowed(req)) {
     return new NextResponse("Authentication required", {
       status: 401,

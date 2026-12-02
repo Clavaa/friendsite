@@ -11,7 +11,9 @@ import ProofChip from "../../components/ProofChip";
 import StickyCallBar from "../../components/StickyCallBar";
 import { siteConfig, isStateSlug, stateSlugs } from "../../../site.config";
 import { stateContent } from "../../data/states";
-import { countiesByState, getCounty } from "../../data/counties";
+import { allCountyCount, countiesByState, getCounty } from "../../data/counties";
+import StatewideNote from "../../components/local/StatewideNote";
+
 import { townsByState } from "../../data/towns";
 import {
   autismEstimate,
@@ -265,7 +267,7 @@ export default async function StatePage({
       </section>
 
       {/* ————— Mid-page intake ————— */}
-      <section className="bg-ink">
+      <section id="intake" className="bg-ink scroll-mt-20">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center">
           <div className="text-white">
             <h2 className="font-display text-3xl sm:text-4xl">
@@ -332,13 +334,13 @@ export default async function StatePage({
             {fmt(totals.under5)} under age 5. At the CDC&rsquo;s estimate of 1 in 31,
             that is roughly {fmt(autismEstimate(totals.under18))} kids who may be on
             the autism spectrum — in big cities and in towns of a few hundred people.
-            Every county has its own page with local numbers, schools and ZIP codes.
+            We serve every county; the bigger ones have their own page with local numbers.
           </p>
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               ["Children under 18", fmt(totals.under18)],
               ["Children under 5", fmt(totals.under5)],
-              ["Counties we serve", String(countiesByState[state].length)],
+              ["Counties we serve", String(allCountyCount(state))],
               ["Communities with a page", fmt(townCount)],
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl bg-white p-4">
@@ -394,6 +396,8 @@ export default async function StatePage({
         </div>
       </section>
 
+      <StatewideNote stateName={content.name} tint="bg-cream" />
+
       {/* ————— Counties we serve ————— */}
       <section className="bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
@@ -403,9 +407,10 @@ export default async function StatePage({
             </h2>
             <p className="mt-3 text-ink-soft">
               Our ABA therapists drive to families&rsquo; homes, and
-              telehealth reaches the corners the car doesn&rsquo;t. Find your
-              county for local coverage details, the nearest team, and honest
-              answers about getting started where you live.
+              telehealth reaches the corners the car doesn&rsquo;t. The
+              bigger counties are listed here with local coverage details
+              and the nearest team. Live somewhere else in {content.name}?
+              We serve the whole state, so reach out and ask.
             </p>
           </div>
           {/* Collapsed chip wall (client feedback): ~12 biggest counties

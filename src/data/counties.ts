@@ -1,5 +1,6 @@
 import type { StateSlug } from "../../site.config";
 import countiesJson from "./counties.json";
+import { isKeptCounty } from "./kept";
 
 /**
  * County dataset for the /kansas/[county] and /colorado/[county] pages.
@@ -28,7 +29,21 @@ export interface CountyEntry {
   neighbors: string[];
 }
 
-export const countiesByState = countiesJson as Record<StateSlug, CountyEntry[]>;
+const allCounties = countiesJson as Record<StateSlug, CountyEntry[]>;
+
+/** Every county in the state — we serve all of them. */
+export function allCountyCount(state: StateSlug): number {
+  return allCounties[state].length;
+}
+
+/**
+ * Counties that have their own page (src/data/kept.ts). Smaller, rural
+ * counties are still served but have no page, so nothing links to them.
+ */
+export const countiesByState: Record<StateSlug, CountyEntry[]> = {
+  kansas: allCounties.kansas.filter((c) => isKeptCounty("kansas", c.slug)),
+  colorado: allCounties.colorado.filter((c) => isKeptCounty("colorado", c.slug)),
+};
 
 const lookup: Record<StateSlug, Map<string, CountyEntry>> = {
   kansas: new Map(countiesByState.kansas.map((c) => [c.slug, c])),

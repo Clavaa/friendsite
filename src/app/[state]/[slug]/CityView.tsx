@@ -15,8 +15,8 @@ import {
   LocalSnapshot,
   guideShelf,
 } from "../../../components/local/LocalBlocks";
-import { CityJobLinks, CityServiceCards, CityZipTable, DistrictChips } from "../../../components/local/CityHub";
-import { districtsLinkingTo } from "../../../lib/schools";
+import { CityJobLinks, CityServiceCards } from "../../../components/local/CityHub";
+import StatewideNote from "../../../components/local/StatewideNote";
 import { cityLocal, countyLocal, hashSeed, nearbyHref } from "../../../lib/local";
 import {
   buildLocalFaqs,
@@ -92,6 +92,8 @@ export default function CityView({
     href: nearbyHref(stateSlug, n),
     note: `${n.miles} mi`,
   }));
+  // Small places around the city have no page of their own — named here.
+  const suburbs = (loc.suburbs ?? []).map((n) => n.name);
   const countiesServed = loc.countiesServed
     .map((s) => getCounty(stateSlug, s))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
@@ -199,9 +201,10 @@ export default function CityView({
           below is true, data-driven local content (src/lib/localCopy.ts). */}
       <LocalSnapshot name={city.name} stats={ctx.stats} extras={extras} />
 
+      <StatewideNote stateName={stateCfg.name} />
+
       <CityServiceCards state={stateSlug} city={{ name: city.name, slug: city.slug }} />
 
-      <CityZipTable state={stateSlug} city={{ name: city.name, slug: city.slug }} />
 
       <LocalSections sections={sections} />
 
@@ -257,12 +260,6 @@ export default function CityView({
         </div>
       </section>
 
-      <DistrictChips
-        state={stateSlug}
-        heading={`School districts serving ${city.name}`}
-        districts={districtsLinkingTo(stateSlug, `/${stateSlug}/${city.slug}`)}
-      />
-
       <CityJobLinks state={stateSlug} city={{ name: city.name, slug: city.slug }} />
 
       <Faq items={faqs} heading={`ABA therapy in ${city.name}: questions parents ask`} />
@@ -291,7 +288,18 @@ export default function CityView({
       <LinkChips
         id="nearby"
         heading={`Towns within 30 miles of ${city.name}`}
-        intro={`Our ${city.name} team drives to homes across the area. Straight-line distance from ${city.name}:`}
+        intro={
+          <>
+            Our {city.name} team drives to homes across the area. Straight-line
+            distance from {city.name}:
+            {suburbs.length > 0 && (
+              <span className="mt-2 block">
+                <span className="font-bold text-ink">Suburbs and smaller towns we also serve:</span>{" "}
+                {suburbs.join(", ")}.
+              </span>
+            )}
+          </>
+        }
         items={within30}
         tint="bg-white"
       />

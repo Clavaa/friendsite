@@ -9,13 +9,15 @@ import { siteConfig } from "../../site.config";
 import { pingLead } from "./TrafficBeacon";
 
 /**
- * Guided chat card (bottom-right). A scripted intake, not a live agent and
- * not a persona: it speaks as "Sunbird ABA" (no invented staff name/photo,
- * no "online now" claim). Every answer ends in /api/lead — type "chat" for
+ * Guided chat card (bottom-right). A scripted intake, not a live agent: it
+ * speaks as "Sunbird ABA" (no invented staff name, no "online now" claim).
+ * The avatar is a face cropped from the site's own living-room photo
+ * (client asked for a face, 11/2026) — swap public/brand/chat-face.jpg for
+ * a real team member's photo when the client sends one. Every answer ends in /api/lead — type "chat" for
  * the intake path, "question" for free-text questions — so it lands in the
  * same inbox + /admin as the forms.
  *
- * Desktop: opens itself once per session after a short delay.
+ * Desktop: opens itself once per session after 3 seconds.
  * Phone: never covers the page by itself — shows a small greeting bubble
  * above the launcher instead (intrusive-interstitial rule).
  */
@@ -29,7 +31,8 @@ const AGES: [string, string][] = [
   ["6-9", "6–9"], ["10-13", "10–13"], ["14-plus", "14+"],
 ];
 const SEEN_KEY = "sb_chat_seen";
-const OPEN_DELAY_MS = 9000;
+/** Client asked for a faster pop-up (was 9 s). */
+const OPEN_DELAY_MS = 3000;
 
 const ss = {
   get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } },
@@ -208,9 +211,7 @@ export default function ChatWidget() {
   const openChat = () => { start(); setTeaser(false); setOpen(true); ss.set(SEEN_KEY, "1"); };
   const avatar = (size: string) => (
     <span className={`grid ${size} shrink-0 place-items-center rounded-full bg-gradient-to-br from-sun via-brand-aqua to-brand-teal p-[2px]`}>
-      <span className="grid h-full w-full place-items-center rounded-full bg-white">
-        <Image src="/brand/sunbird-mark.png" alt="" width={64} height={51} className="w-[62%]" />
-      </span>
+      <Image src="/brand/chat-face.jpg" alt="" width={96} height={96} className="h-full w-full rounded-full object-cover" />
     </span>
   );
 

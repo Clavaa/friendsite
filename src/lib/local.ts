@@ -1,5 +1,6 @@
 import type { StateSlug } from "../../site.config";
 import localJson from "../data/local.json";
+import { isKeptTownPath } from "../data/kept";
 
 /**
  * Local-data layer for every county, town and team-city page.
@@ -84,6 +85,8 @@ export interface CityLocal {
   within30: NearbyPage[];
   nearby: NearbyPage[];
   countiesServed: string[];
+  /** Small places within 30 miles with no page — named on the city page. */
+  suburbs?: NearbyPage[];
 }
 
 interface StateLocal {
@@ -103,11 +106,25 @@ export function placeLocal(
   county: string,
   town: string
 ): PlaceLocal | undefined {
-  return local[state].places[`${county}/${town}`];
+  const p = local[state].places[`${county}/${town}`];
+  return p && { ...p, nearby: withPage(state, p.nearby) };
+}
+
+/** Only places that have their own page can be linked (src/data/kept.ts). */
+function withPage(state: StateSlug, list: NearbyPage[]): NearbyPage[] {
+  return list.filter((n) => n.kind === "city" || isKeptTownPath(state, n.path));
 }
 
 export function cityLocal(state: StateSlug, slug: string): CityLocal | undefined {
-  return local[state].cities[slug];
+  const c = local[state].cities[slug];
+  return (
+    c && {
+      ...c,
+      within30: withPage(state, c.within30),
+      nearby: withPage(state, c.nearby),
+      suburbs: c.within30.filter((n) => n.kind === "town" && !isKeptTownPath(state, n.path)),
+    }
+  );
 }
 
 /** Statewide totals rolled up from the county records. */

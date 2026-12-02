@@ -34,8 +34,9 @@ export default function PrivacyPage() {
           working. Our own visit counter does not set cookies.
         </li>
         <li>
-          <strong>Advertising tags.</strong> We use Google and Meta (Facebook/Instagram) tags to
-          measure whether our ads lead to a call or a form being sent. These services may set
+          <strong>Advertising tags.</strong> We use Google, Meta (Facebook/Instagram) and
+          Simpli.fi tags to measure whether our ads lead to a call or a form being sent, and to
+          show our ads to people who have visited this site. These services may set
           cookies and receive visit information such as the page viewed. We do not send them the
           contents of your form.
         </li>

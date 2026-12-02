@@ -13,7 +13,7 @@ export default function FindNearYou({ seed = 0 }: { seed?: number }) {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <h2 className="font-display text-2xl sm:text-3xl">Find ABA therapy near you</h2>
         <p className="mt-2 max-w-3xl text-[15px] text-ink-soft">
-          Our teams serve every county in Kansas and Colorado. Start with the city closest to you:
+          Our teams serve all of Kansas and Colorado. Start with the city closest to you:
         </p>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           {stateSlugs.map((st) => (
@@ -36,11 +36,6 @@ export default function FindNearYou({ seed = 0 }: { seed?: number }) {
                     </li>
                   );
                 })}
-                <li>
-                  <Link href={`/${st}/schools`} className="text-ink-soft hover:text-brand-teal hover:underline">
-                    School districts in {siteConfig.states[st].name}
-                  </Link>
-                </li>
               </ul>
             </div>
           ))}

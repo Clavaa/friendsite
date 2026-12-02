@@ -1,5 +1,6 @@
 import type { StateSlug } from "../../site.config";
 import townsJson from "./towns.json";
+import { isKeptCounty, isKeptTown } from "./kept";
 
 /**
  * Town dataset for the /{state}/{county}/{town} pages — every Census
@@ -51,7 +52,29 @@ interface StateTowns {
   cityRedirects: CityRedirect[];
 }
 
-export const townsByState = townsJson as Record<StateSlug, StateTowns>;
+const allTowns = townsJson as Record<StateSlug, StateTowns>;
+
+/**
+ * Only towns with their own page (src/data/kept.ts). Smaller towns in a
+ * kept county join `tiny`, so the county page still names them.
+ */
+function keptTowns(state: StateSlug): StateTowns {
+  const src = allTowns[state];
+  const inKept = src.towns.filter((t) => isKeptCounty(state, t.county));
+  return {
+    towns: inKept.filter((t) => isKeptTown(state, t.county, t.slug)),
+    tiny: [
+      ...inKept.filter((t) => !isKeptTown(state, t.county, t.slug)),
+      ...src.tiny.filter((t) => isKeptCounty(state, t.county)),
+    ],
+    cityRedirects: src.cityRedirects,
+  };
+}
+
+export const townsByState: Record<StateSlug, StateTowns> = {
+  kansas: keptTowns("kansas"),
+  colorado: keptTowns("colorado"),
+};
 
 const lookup: Record<StateSlug, Map<string, TownEntry>> = {
   kansas: new Map(
@@ -78,7 +101,7 @@ export function townsInCounty(
   return townsByState[state].towns.filter((t) => t.county === countySlug);
 }
 
-/** Sub-250-population CDPs in a county (plain-text mention only). */
+/** Places in a county with no page of their own (plain-text mention only). */
 export function tinyPlacesInCounty(
   state: StateSlug,
   countySlug: string

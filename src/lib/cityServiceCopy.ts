@@ -28,7 +28,7 @@ function zipLinks(c: Ctx, n = 12): string {
   return zs
     .map(([z, r]) => {
       const l = zipLabel(r, 2);
-      return `[${z}${l ? ` (${l})` : ""}](/${c.state}/${c.city.slug}/${z})`;
+      return `${z}${l ? ` (${l})` : ""}`;
     })
     .join(", ");
 }
@@ -99,7 +99,7 @@ function sectionsFor(svc: CityService, c: Ctx): CopySection[] {
     id: "where",
     heading: `Where in ${city} we come to`,
     paragraphs: [
-      `Our ${city} team serves every part of the city — ${nZips} ZIP codes, each with its own page of local numbers. The ones with the most children: ${zipLinks(c)}.`,
+      `Our ${city} team serves every part of the city — ${nZips} ZIP codes. The ones with the most children: ${zipLinks(c)}.`,
       ...(towns30
         ? [`And just outside the city: ${towns30}${c.loc.within30.length > 10 ? ", and more" : ""}. Same team, same service.`]
         : []),

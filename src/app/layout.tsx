@@ -128,6 +128,13 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${fraunces.variable} ${frauncesItalic.variable} ${nunitoSans.variable}`}>
+      <head>
+        {/* Simpli.fi site-retargeting pixel (Targeted Marketing LLC, 11/25/2026).
+            The agency asked for it site-wide in <head>, exactly as supplied,
+            and checks the page source to confirm it fires — so it is a plain
+            async tag here, not behind the ad-tag gate in lib/trackerGate. */}
+        <script async src="https://tag.simpli.fi/sifitag/a6a98abc-9041-4cfa-a2d0-f0439126f013" />
+      </head>
       <body>
         <a
           href="#main"

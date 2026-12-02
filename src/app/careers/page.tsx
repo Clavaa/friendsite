@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Sparkles, SunSpot } from "../../components/Accents";
 import StickyCallBar from "../../components/StickyCallBar";
+import { ApplyButton, ApplyDialog, type ApplyRole } from "../../components/ApplyForm";
 import { siteConfig } from "../../../site.config";
 
 export const metadata: Metadata = {
@@ -26,8 +27,6 @@ const CAREERS_HERO_ALT =
   "A woman blowing bubbles with a laughing young boy on a sunny playground while he reaches to pop one";
 
 const applyHref = `mailto:${siteConfig.email}?subject=Careers%20—%20Sunbird%20ABA`;
-/** Same application path, tagged with the role so intake can sort it. */
-const applyHrefFor = (roleTag: string) => `${applyHref}%20—%20${roleTag}`;
 
 /**
  * Student-analyst (BCBA-track) eligibility — the numbers live in
@@ -70,7 +69,7 @@ const valueProps = [
 const roles = [
   {
     role: "Board Certified Behavior Analyst",
-    tag: "BCBA",
+    tag: "BCBA" as ApplyRole,
     blurb:
       "Lead a caseload you can actually serve well, with admin support that keeps you in the clinical work — designing plans, coaching parents, and watching kids grow.",
     points: [
@@ -81,7 +80,7 @@ const roles = [
   },
   {
     role: "Behavior Technician",
-    tag: "RBT",
+    tag: "RBT" as ApplyRole,
     blurb:
       "Run the day-to-day sessions that change a child's trajectory — with paid training toward certification and a team that treats this as a career, not a gig.",
     points: [
@@ -230,21 +229,16 @@ export default function CareersPage() {
                     </li>
                   ))}
                 </ul>
-                {/* TODO (required before launch): real openings with city,
-                    schedule, and published pay range + JobPosting schema. */}
-                <p className="mt-6 rounded-xl bg-white/70 px-4 py-2.5 text-[13px] font-semibold text-ink-soft">
-                  Openings, cities, and pay ranges are posted here as roles
-                  open.
-                </p>
-                <a
-                  href={applyHref}
-                  className="btn-pill mt-6 inline-flex h-12 w-fit items-center gap-2.5 rounded-full bg-brand-teal px-7 text-[15px] font-extrabold text-white transition-colors hover:bg-brand-teal-deep"
+                {/* Opens the short on-site form with this role filled in. */}
+                <ApplyButton
+                  role={job.tag}
+                  className="btn-pill mt-7 inline-flex h-12 w-fit items-center gap-2.5 rounded-full bg-brand-teal px-7 text-[15px] font-extrabold text-white transition-colors hover:bg-brand-teal-deep"
                 >
                   Apply as a {job.tag}
                   <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M6 3l5 5-5 5" />
                   </svg>
-                </a>
+                </ApplyButton>
               </div>
             ))}
           </div>
@@ -273,15 +267,15 @@ export default function CareersPage() {
                 you&rsquo;re not starting a career, you&rsquo;re continuing
                 one.
               </p>
-              <a
-                href={applyHrefFor(sap.roleTag)}
+              <ApplyButton
+                role="Student analyst"
                 className="btn-pill mt-8 inline-flex h-12 w-fit items-center gap-2.5 rounded-full bg-brand-teal px-7 text-[15px] font-extrabold text-white transition-colors hover:bg-brand-teal-deep"
               >
                 Apply as a student analyst
                 <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 3l5 5-5 5" />
                 </svg>
-              </a>
+              </ApplyButton>
             </div>
             <div className="self-center rounded-r-3xl border-l-4 border-brand-teal bg-white p-7 shadow-card sm:p-9">
               <h3 className="font-display text-[1.35rem]">
@@ -371,6 +365,7 @@ export default function CareersPage() {
           </p>
         </div>
       </section>
+      <ApplyDialog sourcePage="careers" />
       <StickyCallBar callLabel="Call the team" />
     </>
   );

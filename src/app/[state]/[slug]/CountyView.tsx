@@ -30,15 +30,14 @@ import {
   type PlaceCtx,
 } from "../../../lib/localCopy";
 import { breadcrumbJsonLd } from "../../../lib/seo";
-import { DistrictChips } from "../../../components/local/CityHub";
-import { districtsIn } from "../../../lib/schools";
+import StatewideNote from "../../../components/local/StatewideNote";
 
 /**
  * County page — the hub for every community in the county. The body is
  * generated from the county's own public data (src/lib/local.ts →
  * src/lib/localCopy.ts) and carries a full community table (population,
  * kids, ZIP codes) linking every town page, the
- * county's school districts and ZIP codes, and neighbor counties with
+ * county's ZIP codes, and neighbor counties with
  * distances — so no county page is thin and none is a dead end.
  */
 
@@ -241,6 +240,8 @@ export default function CountyView({
 
       <LocalSnapshot name={county.full} stats={ctx.stats} extras={extras} />
 
+      <StatewideNote stateName={stateCfg.name} />
+
       {/* ————— Every community table ————— */}
       {rows.length > 0 && (
         <section id="communities" className="bg-cream">
@@ -249,8 +250,8 @@ export default function CountyView({
               ABA therapy in every {county.full} community
             </h2>
             <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
-              Each community below has its own page with local numbers, schools,
-              ZIP codes and nearby towns. Our team serves every one of them.
+              The bigger communities below each have their own page with local
+              numbers and nearby towns. Our team serves the whole county.
             </p>
             <div className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="w-full min-w-[520px] text-left text-[15px]">
@@ -284,8 +285,8 @@ export default function CountyView({
             {tinyPlaces.length > 0 && (
               <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
                 <span className="font-bold text-ink">Smaller places, too:</span>{" "}
-                we also serve families in {tinyPlaces.map((t) => t.name).join(", ")} —
-                no community is too small for in-home visits and telehealth.
+                we also serve families in {tinyPlaces.map((t) => t.name).join(", ")}.
+                No community is too small for in-home visits and telehealth.
               </p>
             )}
           </div>
@@ -357,12 +358,6 @@ export default function CountyView({
         intro={`${county.full} is part of the area our ${hub.name} team covers. More on what that team offers:`}
         items={hubLinks(stateSlug, hub)}
         tint="bg-white"
-      />
-
-      <DistrictChips
-        state={stateSlug}
-        heading={`School districts in ${county.full}`}
-        districts={districtsIn(stateSlug).filter(([, d]) => d.county === county.slug)}
       />
 
       <LinkChips heading="Guides parents read next" items={guideShelf(seed)} tint="bg-cream" />

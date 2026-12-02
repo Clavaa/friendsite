@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Faq, { faqJsonLd } from "../../../components/Faq";
 import JsonLd from "../../../components/JsonLd";
+import { ApplyButton, ApplyDialog } from "../../../components/ApplyForm";
 import { LinkChips, LocalSections } from "../../../components/local/LocalBlocks";
 import { siteConfig } from "../../../../site.config";
 import type { FaqItem } from "../../../data/states";
@@ -240,12 +241,13 @@ export default async function CityJobPage({ params }: { params: Promise<Params> 
               : `Lead a ${j.city.name} caseload you can serve well — with the paperwork carried for you and clinical leadership that still sees clients.`}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(`Careers — ${r.tag} — ${j.city.name}`)}`}
+            <ApplyButton
+              role={j.role === "rbt" ? "RBT" : "BCBA"}
               className="rounded-full bg-brand-teal px-7 py-3.5 text-center text-[16px] font-bold text-white transition-colors hover:bg-brand-teal-deep"
             >
-              Introduce yourself
-            </a>
+              Apply as {j.role === "rbt" ? "an RBT" : "a BCBA"}
+            </ApplyButton>
+            <ApplyDialog sourcePage={`careers-${j.slug}`} />
             <Link href="/careers" className="rounded-full border border-ink/25 px-7 py-3.5 text-center text-[16px] font-bold transition-colors hover:border-ink">
               All Sunbird careers
             </Link>

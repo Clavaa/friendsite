@@ -33,7 +33,9 @@ const MAX_FIELD_LENGTH = 200;
 const MAX_QUESTION_LENGTH = 1000;
 
 /** Fixed vocabularies for the diagnosis-help funnel — anything else is dropped. */
-const ALLOWED_TYPES = new Set(["diagnosis-help", "newsletter", "question", "chat"]);
+const ALLOWED_TYPES = new Set(["diagnosis-help", "newsletter", "question", "chat", "career"]);
+/** Job applications (careers pages) — the role comes from a fixed list. */
+const ALLOWED_ROLES = new Set(["BCBA", "RBT", "Student analyst", "Other"]);
 const ALLOWED_STATES = new Set(["kansas", "colorado"]);
 const ALLOWED_INSURANCE = new Set(["private-insurance", "medicaid", "not-sure"]);
 const ALLOWED_CONCERNS = new Set([
@@ -61,6 +63,8 @@ interface LeadPayload {
   state: string;
   insurance: string;
   concerns: string[];
+  /** Job applications only (type "career"). */
+  role: string;
 }
 
 function clean(value: unknown): string {
@@ -109,13 +113,25 @@ export async function POST(request: Request) {
     state: cleanEnum(body.state, ALLOWED_STATES),
     insurance: cleanEnum(body.insurance, ALLOWED_INSURANCE),
     concerns: cleanEnumList(body.concerns, ALLOWED_CONCERNS),
+    role: cleanEnum(body.role, ALLOWED_ROLES),
   };
 
   // Email-based flows: a name and an email (plus the question itself for
   // the "Ask our clinical team" box), nothing else required.
   const isNewsletter = lead.type === "newsletter";
   const isQuestion = lead.type === "question";
-  if (isNewsletter || isQuestion) {
+  // Job application: name, email, phone and the role. Stored in the same
+  // leads table, with the role in the free-text column so /admin shows it.
+  const isCareer = lead.type === "career";
+  if (isCareer) {
+    if (!lead.parentName || !lead.email.includes("@") || !lead.phone || !lead.role) {
+      return NextResponse.json(
+        { ok: false, error: "Missing required fields" },
+        { status: 400 }
+      );
+    }
+    lead.question = `Applying for: ${lead.role}`;
+  } else if (isNewsletter || isQuestion) {
     if (
       !lead.parentName ||
       !lead.email ||
@@ -172,7 +188,9 @@ export async function POST(request: Request) {
   }
 
   const isDiagnosisHelp = lead.type === "diagnosis-help";
-  const kind = isNewsletter
+  const kind = isCareer
+    ? `New job application (${lead.role})`
+    : isNewsletter
     ? "New email tips signup"
     : isQuestion
       ? "New question for the clinical team"
@@ -184,10 +202,10 @@ export async function POST(request: Request) {
   const text = [
     kind,
     "",
-    `Parent name: ${lead.parentName}`,
+    `${isCareer ? "Name" : "Parent name"}: ${lead.parentName}`,
     lead.phone ? `Phone: ${lead.phone}` : "",
     lead.email ? `Email: ${lead.email}` : "",
-    lead.question ? `Question:\n${lead.question}\n` : "",
+    lead.question ? (isCareer ? lead.question : `Question:\n${lead.question}\n`) : "",
     lead.zip ? `Zip: ${lead.zip}` : "",
     lead.state ? `State: ${lead.state}` : "",
     lead.childAge ? `Child's age range: ${lead.childAge}` : "",
@@ -197,7 +215,7 @@ export async function POST(request: Request) {
     `Source page: ${lead.sourcePage}`,
     `Received: ${new Date().toISOString()}`,
     "",
-    "Respond within 5 minutes when possible — lead-qualification odds drop steeply after that.",
+    isCareer ? "" : "Respond within 5 minutes when possible — lead-qualification odds drop steeply after that.",
   ]
     .filter(Boolean)
     .join("\n");
@@ -218,7 +236,7 @@ export async function POST(request: Request) {
           email: siteConfig.email,
           name: `${siteConfig.brandName} website`,
         },
-        subject: `${kind} — ${lead.zip || lead.state || lead.email} (${lead.sourcePage})`,
+        subject: `${kind} — ${isCareer ? lead.parentName : lead.zip || lead.state || lead.email} (${lead.sourcePage})`,
         content: [{ type: "text/plain", value: text }],
       }),
     });

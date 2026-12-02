@@ -28,8 +28,7 @@ import {
   type PlaceCtx,
 } from "../../../../lib/localCopy";
 import { breadcrumbJsonLd } from "../../../../lib/seo";
-import { DistrictChips } from "../../../../components/local/CityHub";
-import { districtsLinkingTo } from "../../../../lib/schools";
+import StatewideNote from "../../../../components/local/StatewideNote";
 
 /**
  * Town page — one per Census place (every incorporated city and town, plus
@@ -221,7 +220,7 @@ export default function TownView({
               ["#local-picture", "How care reaches " + town.name],
               ["#kids-and-families", "Kids & autism here"],
               ["#what-fits", "Home, daycare or telehealth"],
-              ["#schools", "Schools & IEPs"],
+              ["#schools", "Schools"],
               ["#paying", "Paying for ABA"],
               ["#getting-started", "Getting started"],
             ].map(([href, label]) => (
@@ -242,6 +241,8 @@ export default function TownView({
         countyName={county.full}
         extras={extras}
       />
+
+      <StatewideNote stateName={stateCfg.name} />
 
       <LocalSections sections={sections} />
 
@@ -350,12 +351,6 @@ export default function TownView({
           { name: `ABA therapy in ${stateCfg.name}`, href: `/${stateSlug}` },
         ]}
         tint="bg-cream"
-      />
-
-      <DistrictChips
-        state={stateSlug}
-        heading={`School districts serving ${town.name}`}
-        districts={districtsLinkingTo(stateSlug, `/${stateSlug}/${county.slug}/${town.slug}`)}
       />
 
       <LinkChips

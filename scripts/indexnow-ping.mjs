@@ -84,21 +84,13 @@ for (const state of ["kansas", "colorado"]) {
   }
 }
 
-// Counties from src/data/counties.json (keyed by state slug)
-const counties = JSON.parse(
-  readFileSync(join(ROOT, "src/data/counties.json"), "utf8")
-);
-for (const [state, list] of Object.entries(counties)) {
-  for (const c of list) {
-    if (c.slug) statePaths.push(`/${state}/${c.slug}`);
-  }
-}
-
-// Towns from src/data/towns.json — nested under their county
-const towns = JSON.parse(readFileSync(join(ROOT, "src/data/towns.json"), "utf8"));
-for (const [state, data] of Object.entries(towns)) {
-  for (const t of data.towns) {
-    statePaths.push(`/${state}/${t.county}/${t.slug}`);
+// County and town pages that exist (src/data/kept.json — built by
+// scripts/build_kept.py; rural counties and small towns have no page).
+const kept = JSON.parse(readFileSync(join(ROOT, "src/data/kept.json"), "utf8"));
+for (const [state, k] of Object.entries(kept)) {
+  for (const [county, towns] of Object.entries(k.counties)) {
+    statePaths.push(`/${state}/${county}`);
+    for (const t of towns) statePaths.push(`/${state}/${county}/${t}`);
   }
 }
 
@@ -127,16 +119,10 @@ for (const state of ["kansas", "colorado"]) {
   for (const m of citiesBlock.matchAll(/slug:\s*"([^"]+)"/g)) {
     const city = m[1];
     for (const s of CITY_SERVICE_SLUGS) metroPaths.push(`/${state}/${city}/${s}`);
-    for (const zip of Object.keys(metro[state]?.[city] ?? {})) metroPaths.push(`/${state}/${city}/${zip}`);
     metroPaths.push(`/careers/rbt-jobs-${city}`, `/careers/bcba-jobs-${city}`);
   }
 }
 
-// School-district pages (src/data/schools.json).
-const schoolsData = JSON.parse(readFileSync(join(ROOT, "src/data/schools.json"), "utf8"));
-for (const [state, ds] of Object.entries(schoolsData.districts)) {
-  metroPaths.push(`/${state}/schools`, ...Object.keys(ds).map((s) => `/${state}/schools/${s}`));
-}
 
 const urlList = [
   ...new Set(

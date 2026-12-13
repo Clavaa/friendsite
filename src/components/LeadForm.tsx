@@ -50,7 +50,8 @@ export default function LeadForm({
   if (status === "success") {
     return (
       <div
-        className="rounded-3xl bg-white p-6 shadow-card-lg sm:p-8"
+        id="lead-form"
+        className="scroll-mt-28 rounded-3xl bg-white p-6 shadow-card-lg sm:p-8"
         role="status"
         aria-live="polite"
       >
@@ -70,8 +71,9 @@ export default function LeadForm({
 
   return (
     <form
+      id="lead-form"
       onSubmit={handleSubmit}
-      className={`relative overflow-hidden rounded-3xl bg-white shadow-card-lg ${compact ? "p-5 sm:p-6" : "p-6 sm:p-8"}`}
+      className={`relative scroll-mt-28 overflow-hidden rounded-3xl bg-white shadow-card-lg ${compact ? "p-5 sm:p-6" : "p-6 sm:p-8"}`}
       noValidate={false}
     >
       {/* Signature rainbow strip across the top of the intake card */}
@@ -127,6 +129,8 @@ export default function LeadForm({
             inputMode="numeric"
             autoComplete="postal-code"
             pattern="\d{5}(-\d{4})?"
+            title="5-digit ZIP code"
+            onBlur={(e) => { e.currentTarget.value = e.currentTarget.value.trim(); }}
             placeholder="e.g. 67202"
             className="w-full rounded-xl border border-line bg-cream/60 px-3.5 py-2.5 text-[16px] placeholder:text-ink-soft/60 focus:border-brand-teal focus:bg-white"
           />

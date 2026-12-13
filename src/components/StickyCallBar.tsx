@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { siteConfig } from "../../site.config";
 
@@ -6,7 +8,20 @@ import { siteConfig } from "../../site.config";
  * phone-first category, call bar everywhere on mobile).
  * `callLabel` lets each page localize the button — "Call the Wichita team",
  * "Call the Denver team", etc.
+ *
+ * The second button takes the visitor to the intake form. When the page
+ * they are on already has one (id="lead-form"), it scrolls there instead
+ * of navigating — on /getting-started the old plain link pointed at the
+ * page itself and did nothing (a phone visitor tapped it 9 times, 12/13).
  */
+function toForm(e: React.MouseEvent<HTMLAnchorElement>) {
+  const form = document.getElementById("lead-form");
+  if (!form) return;
+  e.preventDefault();
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+  form.querySelector<HTMLInputElement>("input[name=parentName]")?.focus({ preventScroll: true });
+}
+
 export default function StickyCallBar({
   callLabel = "Call the team",
 }: {
@@ -31,7 +46,8 @@ export default function StickyCallBar({
           {callLabel}
         </a>
         <Link
-          href="/getting-started"
+          href="/getting-started#lead-form"
+          onClick={toForm}
           className="flex flex-1 items-center justify-center rounded-full border-2 border-brand-teal bg-white px-4 py-3 text-center text-[15px] font-bold leading-tight text-brand-teal-deep"
         >
           Match me with an advocate

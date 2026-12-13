@@ -84,6 +84,18 @@ export default function ChatWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hidden]);
 
+  // On phones and tablets the launcher and greeting bubble sit on top of
+  // the intake form's fields and Send button, so they step aside while a
+  // form is on screen (12/13: they covered the age picker and the button).
+  const [overForm, setOverForm] = useState(false);
+  useEffect(() => {
+    const form = document.getElementById("lead-form");
+    if (!form || typeof IntersectionObserver === "undefined") { setOverForm(false); return; }
+    const io = new IntersectionObserver(([e]) => setOverForm(e.isIntersecting), { threshold: 0.15 });
+    io.observe(form);
+    return () => io.disconnect();
+  }, [pathname]);
+
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs, choices]);
@@ -297,13 +309,13 @@ export default function ChatWidget() {
       )}
 
       {!open && teaser && (
-        <button type="button" onClick={openChat} className="max-w-[15rem] rounded-2xl rounded-br-md border border-line bg-white px-4 py-3 text-left text-[14.5px] font-semibold text-ink shadow-card-lg">
+        <button type="button" onClick={openChat} className={`${overForm ? "max-lg:hidden " : ""}max-w-[15rem] rounded-2xl rounded-br-md border border-line bg-white px-4 py-3 text-left text-[14.5px] font-semibold text-ink shadow-card-lg`}>
           Hi! 👋 Questions about ABA therapy? We can help.
         </button>
       )}
 
       {!open && (
-        <button type="button" onClick={openChat} aria-label="Chat with Sunbird ABA" className="rounded-full shadow-card-lg transition-transform hover:scale-105">
+        <button type="button" onClick={openChat} aria-label="Chat with Sunbird ABA" className={`${overForm ? "max-lg:hidden " : ""}rounded-full shadow-card-lg transition-transform hover:scale-105`}>
           {avatar("h-14 w-14")}
         </button>
       )}

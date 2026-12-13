@@ -18,7 +18,8 @@ function toForm(e: React.MouseEvent<HTMLAnchorElement>) {
   const form = document.getElementById("lead-form");
   if (!form) return;
   e.preventDefault();
-  form.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Leave room for the sticky header so the form's heading stays visible.
+  window.scrollTo({ top: form.getBoundingClientRect().top + window.scrollY - 96, behavior: "smooth" });
   form.querySelector<HTMLInputElement>("input[name=parentName]")?.focus({ preventScroll: true });
 }
 
